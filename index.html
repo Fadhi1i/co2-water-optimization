@@ -184,6 +184,7 @@
 
           <strong id="condition">Not loaded</strong>
           <small id="repeatcount"></small>
+          <small id="condition-ph"></small>
         </article>
       </div>
 
@@ -540,7 +541,7 @@
 
           <p>
             Highest mean efficiency at 20 Hz:
-            approximately 12.63%.
+            approximately 51.68%.
             Average weighed water collection was 10.13 kg
             against the 10 kg setpoint.
           </p>
@@ -558,7 +559,7 @@
           <strong>17 L/min ↗</strong>
 
           <p>
-            Mean added uptake of approximately 0.2762 g/L.
+            Mean added uptake of approximately 1.1274 g/L.
             The highest mean efficiency at this speed occurs
             at 15 L/min. Water mass is assumed at 8 kg
             per collection.
@@ -578,8 +579,8 @@
 
           <p>
             Highest mean efficiency among the tested
-            settings: approximately 16.98%, with
-            0.2830 g/L added uptake.
+            settings: approximately 69.31%, with
+            1.1549 g/L added uptake.
             Inspect water delivery alongside efficiency.
           </p>
         </button>
@@ -805,6 +806,11 @@
             <h4>Against your target</h4>
             <p id="targetresult"></p>
 
+            <div class="result-divider"></div>
+
+            <h4>In-house settings for your target dose</h4>
+            <div id="dose-settings"></div>
+
             <p
               id="dose-calculation-basis"
               class="calculation-basis"
@@ -950,9 +956,9 @@
         </p>
 
         <p class="note">
-          The 20 and 30 Hz records use the supplied trial
-          tables. The 40 Hz records use the corrected table.
-          The 50 Hz records use the original workbook.
+          The 20, 30 and 40 Hz records use the revised PHREEQC
+          results in the optimisation workbook. The 50 Hz records
+          retain the earlier results and are shown for reference.
           All setting averages are recalculated from
           individual trials, so small differences from
           previously rounded summaries may occur.

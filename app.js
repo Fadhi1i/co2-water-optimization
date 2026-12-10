@@ -309,6 +309,9 @@
     $("repeatcount").textContent =
       `${result.repeats.length} individual trials`;
 
+    $("condition-ph").textContent =
+      `Mean handheld outlet pH ${format(result.outletPh, 2)}`;
+
     $("selection-source").textContent =
       `${META.sources[state.speed]}. ` +
       "Setting values are arithmetic means of individual trials.";
@@ -2058,6 +2061,8 @@
       "would carry that amount. This is a dose calculation, " +
       "not a recommendation to change the mix water.";
 
+    renderDoseSettings(targetMass, water);
+
     $("dose-calculation-basis").textContent =
       `Calculated using ${speed} Hz / ${flow} L/min, ` +
       `${format(uptake, 4)} g/L added uptake, ` +
@@ -2065,6 +2070,98 @@
       `${format(water, 3)} L of carbonated water entered above. ` +
       "The trial collection setpoint is not substituted " +
       "for your entered batch water.";
+  }
+
+  function findDoseSettings(requiredUptake) {
+    return META.dosePlanningSpeeds.flatMap((speed) => {
+      const settings = DATA[speed];
+      const matches = [];
+      const tolerance = Number.EPSILON * Math.max(1, requiredUptake) * 8;
+
+      for (const [index, a] of settings.entries()) {
+        if (Math.abs(requiredUptake - a.uptake) <= tolerance) {
+          matches.push({
+            speed,
+            flow: a.flow,
+            outletPh: a.outletPh,
+            basis: "Tested mean"
+          });
+        }
+
+        const b = settings[index + 1];
+        if (
+          !b ||
+          requiredUptake <= Math.min(a.uptake, b.uptake) + tolerance ||
+          requiredUptake >= Math.max(a.uptake, b.uptake) - tolerance
+        ) continue;
+
+        const fraction = (requiredUptake - a.uptake) / (b.uptake - a.uptake);
+        matches.push({
+          speed,
+          flow: a.flow + fraction * (b.flow - a.flow),
+          outletPh: a.outletPh + fraction * (b.outletPh - a.outletPh),
+          basis: `Estimate between ${a.flow} and ${b.flow} L/min`
+        });
+      }
+
+      return matches;
+    });
+  }
+
+  function renderDoseSettings(targetMass, water) {
+    const output = $("dose-settings");
+
+    if (targetMass === 0 || water === 0) {
+      output.textContent = targetMass === 0
+        ? "Zero target dose. No CO₂ injection required."
+        : "Enter a positive carbonated water volume to find an operating setting.";
+      return;
+    }
+
+    const requiredUptake = targetMass / water;
+    if (!Number.isFinite(requiredUptake)) {
+      output.textContent = "The required uptake exceeds the tested range.";
+      return;
+    }
+
+    const settings = findDoseSettings(requiredUptake);
+    const required = `Required added uptake: ${format(requiredUptake, 4)} g/L.`;
+    if (!settings.length) {
+      output.textContent =
+        `${required} No setting in the updated 20, 30 or 40 Hz trials brackets this target.`;
+      return;
+    }
+
+    const rows = settings.map(({ speed, flow, outletPh, basis }) => `
+      <tr>
+        <th scope="row">${speed} Hz</th>
+        <td>${format(flow, 1)} L/min</td>
+        <td><strong>${format(outletPh, 2)}</strong></td>
+        <td>${basis}</td>
+      </tr>
+    `).join("");
+
+    output.innerHTML = `
+      <p>${required}</p>
+      <div class="table-wrap">
+        <table aria-label="In-house settings for the target dose">
+          <thead>
+            <tr>
+              <th scope="col">Pump speed</th>
+              <th scope="col">CO₂ flow</th>
+              <th scope="col">Target outlet pH</th>
+              <th scope="col">Basis</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <p class="field-help">
+        Start with the 40 Hz option when it is listed. Confirm the outlet pH
+        on a fresh sample after the flow stabilises, and verify uptake using
+        the current inlet water chemistry.
+      </p>
+    `;
   }
 
   /* =====================================================
