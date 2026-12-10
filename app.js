@@ -2128,7 +2128,7 @@
     const required = `Required added uptake: ${format(requiredUptake, 4)} g/L.`;
     if (!settings.length) {
       output.textContent =
-        `${required} No setting in the updated 20, 30 or 40 Hz trials brackets this target.`;
+        `${required} This target is outside the uptake range of the in-house trials.`;
       return;
     }
 
